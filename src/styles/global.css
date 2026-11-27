@@ -89,6 +89,8 @@ h3 { font-size: 1.2rem; }
 
 p, ul, ol, blockquote, table { margin: 0 0 1.1em; }
 ul, ol { padding-left: 1.3em; }
+/* Prose lists only -- `.chips` and other flex lists reset this below, or the
+   first item sits higher than the rest. */
 li + li { margin-top: 0.35em; }
 li::marker { color: var(--muted); }
 
@@ -251,6 +253,8 @@ main { flex: 1 0 auto; padding-block: 2.5rem 4rem; }
   padding: 0;
   margin: 0;
 }
+
+.chips li { margin: 0; }
 
 .chip {
   display: inline-block;

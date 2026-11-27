@@ -127,7 +127,6 @@ site rather than placeholder text, except where a default is noted.
 | Marker | Where | What's needed |
 |---|---|---|
 | `TODO(tagline)` | `src/pages/index.astro` | Final one-line hero description (a default is in place) |
-| `TODO(focus)` | `src/pages/index.astro` | The three focus areas (defaults are in place) |
 | `TODO(about)` | `src/pages/about.astro` | Final About text (a draft is in place) |
 | `TODO(bio)` | `src/content/members/*.md` | Bio, role, avatar, extra links; and whether to show real names alongside handles |
 | `TODO(code)` | `src/content/works/*.md` | Repo links for any work whose code goes public |

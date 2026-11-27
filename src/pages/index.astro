@@ -12,13 +12,6 @@ const members = await getMembers();
 // TODO(tagline): replace with the final one-line description for the hero.
 const TAGLINE = 'Independent research on the internals of language models.';
 
-// TODO(focus): replace with the three final focus areas.
-const FOCUS = [
-  'Refusal and safety-relevant directions',
-  'Representation geometry',
-  'Evaluation methodology',
-];
-
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
@@ -53,13 +46,6 @@ const jsonLd = {
     }
 
     <section class="section">
-      <h2>Focus areas</h2>
-      <ul class="focus">
-        {FOCUS.map((item) => <li>{item}</li>)}
-      </ul>
-    </section>
-
-    <section class="section">
       <h2>People</h2>
       <div class="grid people">
         {members.map((member) => <MemberCard member={member} compact />)}
@@ -91,21 +77,6 @@ const jsonLd = {
     gap: 0.6rem;
     margin: 0;
   }
-
-  .focus {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    max-width: var(--measure);
-  }
-
-  .focus li {
-    padding: 0.7rem 0;
-    border-top: 1px solid var(--rule);
-    font-size: 1.0625rem;
-  }
-
-  .focus li:last-child { border-bottom: 1px solid var(--rule); }
 
   .people { gap: 1.5rem 2.5rem; }
 </style>
