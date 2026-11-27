@@ -16,19 +16,15 @@ const tags = [...counts.entries()].sort(
   (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
 );
 
-const description = `Research from Clopen Labs: ${works.length} ${
+const description = `${works.length} ${
   works.length === 1 ? 'work' : 'works'
-}, published on LessWrong and indexed here.`;
+} from Clopen Labs, published on LessWrong.`;
 ---
 
 <Base title="Research" description={description}>
   <div class="wrap">
     <header class="head prose">
       <h1>Research</h1>
-      <p class="lede">
-        Everything we've published, newest first. Each entry has a summary and key
-        findings here; the full post lives on LessWrong.
-      </p>
     </header>
 
     <nav class="filter" aria-label="Filter by tag">
@@ -72,12 +68,6 @@ const description = `Research from Clopen Labs: ${works.length} ${
 
 <style>
   .head { margin-bottom: 1.75rem; }
-
-  .lede {
-    color: var(--muted);
-    margin-bottom: 0;
-    text-wrap: pretty;
-  }
 
   .filter {
     padding-bottom: 1.75rem;
