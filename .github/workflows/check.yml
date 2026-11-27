@@ -1,0 +1,39 @@
+name: Check
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Type and content check
+        run: pnpm check
+
+      - name: Build
+        run: pnpm build
+
+      - name: Colour contrast (WCAG AA)
+        run: pnpm contrast
+
+      # External LessWrong links can rate-limit; internal links must all resolve.
+      - name: Internal link check
+        run: pnpm linkcheck
+
+      - name: External link check (advisory)
+        run: pnpm linkcheck:external || echo "::warning::external link check reported failures (often a 429 from LessWrong)"

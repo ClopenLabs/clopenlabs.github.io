@@ -1,0 +1,46 @@
+---
+import type { Member } from '../lib/content';
+import Avatar from './Avatar.astro';
+
+interface Props {
+  member: Member;
+  compact?: boolean;
+  /** The people index puts these directly under its <h1>, so it passes 'h2'. */
+  headingLevel?: 'h2' | 'h3';
+}
+const { member, compact = false, headingLevel = 'h3' } = Astro.props;
+const Heading = headingLevel;
+const { name, handle, role, avatar } = member.data;
+---
+
+<article class="member">
+  <Avatar name={name} src={avatar} size={compact ? 40 : 52} />
+  <div class="text">
+    <Heading class="name">
+      <a href={`/people/${member.id}`}>{name}</a>
+    </Heading>
+    <p class="meta">
+      {role ? `${role} · ` : ''}<span class="handle">@{handle}</span>
+    </p>
+  </div>
+</article>
+
+<style>
+  .member {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  .text { min-width: 0; }
+
+  .name {
+    font-size: 1.0625rem;
+    margin: 0 0 0.1rem;
+  }
+
+  .name a { color: var(--fg); text-decoration: none; }
+  .name a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 0.18em; }
+
+  .handle { font-family: var(--font-mono); font-size: 0.8125rem; }
+</style>

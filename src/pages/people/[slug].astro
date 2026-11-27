@@ -1,0 +1,138 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Avatar from '../../components/Avatar.astro';
+import WorkCard from '../../components/WorkCard.astro';
+import ExtLink from '../../components/ExtLink.astro';
+import { getMembers, getWorks, type Member, type Work } from '../../lib/content';
+
+export const getStaticPaths = (async () => {
+  const members = await getMembers();
+  const works = await getWorks();
+  return members.map((member) => ({
+    params: { slug: member.id },
+    props: {
+      member,
+      works: works.filter((work) =>
+        work.data.authors.some((ref) => ref.id === member.id),
+      ),
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  member: Member;
+  works: Work[];
+}
+
+const { member, works } = Astro.props;
+const { name, handle, role, avatar, links } = member.data;
+
+const { Content } = await render(member);
+// An empty Markdown body means no bio section at all -- never placeholder text.
+const hasBio = (member.body ?? '').trim().length > 0;
+
+const LINK_LABELS: Record<string, string> = {
+  lesswrong: 'LessWrong',
+  github: 'GitHub',
+  website: 'Website',
+  twitter: 'Twitter',
+  email: 'Email',
+};
+
+const linkEntries = (Object.entries(links) as [string, string][]).map(
+  ([key, value]) => ({
+    key,
+    label: LINK_LABELS[key] ?? key,
+    href: key === 'email' ? `mailto:${value}` : value,
+    external: key !== 'email',
+  }),
+);
+
+const description = `${name} (@${handle}) at Clopen Labs${
+  works.length ? `, author of ${works.length} published ${works.length === 1 ? 'work' : 'works'}` : ''
+}.`;
+---
+
+<Base title={name} description={description}>
+  <div class="wrap prose">
+    <header class="head">
+      <Avatar name={name} src={avatar} size={72} />
+      <div>
+        <h1>{name}</h1>
+        <p class="meta">
+          {role ? `${role} · ` : ''}<span class="handle">@{handle}</span>
+        </p>
+      </div>
+    </header>
+
+    <ul class="links">
+      {
+        linkEntries.map((link) => (
+          <li>
+            {link.external ? (
+              <ExtLink href={link.href}>{link.label}</ExtLink>
+            ) : (
+              <a href={link.href}>{link.label}</a>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+
+    {
+      hasBio && (
+        <section class="bio">
+          <Content />
+        </section>
+      )
+    }
+  </div>
+
+  {
+    works.length > 0 && (
+      <div class="wrap">
+        <section class="section works">
+          <h2>Research</h2>
+          <div class="grid">
+            {works.map((work) => <WorkCard work={work} />)}
+          </div>
+        </section>
+      </div>
+    )
+  }
+</Base>
+
+<style>
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .head h1 { margin-bottom: 0.2rem; }
+
+  .handle { font-family: var(--font-mono); font-size: 0.875rem; }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.4rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 0.9375rem;
+  }
+
+  .links li { margin: 0; }
+
+  .bio { margin-top: 2rem; }
+
+  .works {
+    margin-top: 3.5rem;
+    padding-top: 3rem;
+    border-top: 1px solid var(--rule);
+  }
+</style>

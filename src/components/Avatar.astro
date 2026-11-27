@@ -1,0 +1,53 @@
+---
+/**
+ * Member avatar. Falls back to a monogram on a tinted disc -- we never hotlink
+ * images from LessWrong or anywhere else.
+ */
+interface Props {
+  name: string;
+  src?: string;
+  size?: number;
+}
+const { name, src, size = 48 } = Astro.props;
+
+const monogram = name
+  .replace(/[^\p{L}\p{N} ]/gu, '')
+  .split(/\s+/)
+  .filter(Boolean)
+  .slice(0, 2)
+  .map((word) => word[0]!.toUpperCase())
+  .join('');
+---
+
+{
+  src ? (
+    <img class="avatar" style={`--s:${size}px`} src={src} alt="" width={size} height={size} loading="lazy" decoding="async" />
+  ) : (
+    <span class="avatar monogram" style={`--s:${size}px`} aria-hidden="true">{monogram}</span>
+  )
+}
+
+<style>
+  .avatar {
+    flex: none;
+    width: var(--s, 48px);
+    height: var(--s, 48px);
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .monogram {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent-wash);
+    border: 1px solid var(--rule);
+    color: var(--accent);
+    font-family: var(--font-head);
+    font-size: calc(var(--s, 48px) * 0.38);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    user-select: none;
+  }
+</style>

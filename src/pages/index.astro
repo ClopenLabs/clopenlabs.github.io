@@ -1,0 +1,111 @@
+---
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+import WorkCard from '../components/WorkCard.astro';
+import MemberCard from '../components/MemberCard.astro';
+import { getWorks, getMembers } from '../lib/content';
+
+const works = await getWorks();
+const featured = works.filter((work) => work.data.featured);
+const members = await getMembers();
+
+// TODO(tagline): replace with the final one-line description for the hero.
+const TAGLINE = 'Independent research on the internals of language models.';
+
+// TODO(focus): replace with the three final focus areas.
+const FOCUS = [
+  'Refusal and safety-relevant directions',
+  'Representation geometry',
+  'Evaluation methodology',
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Clopen Labs',
+  url: 'https://clopenlabs.github.io',
+  description: TAGLINE,
+  sameAs: ['https://github.com/clopenlabs'],
+};
+---
+
+<Base title="Clopen Labs" description={TAGLINE} jsonLd={jsonLd}>
+  <div class="wrap">
+    <section class="hero">
+      <Logo size={56} class="mark" />
+      <h1>Clopen Labs</h1>
+      <p class="tagline">{TAGLINE}</p>
+      <p class="actions">
+        <a class="btn btn-primary" href="/research">Research</a>
+        <a class="btn" href="/people">People</a>
+      </p>
+    </section>
+
+    {
+      featured.length > 0 && (
+        <section class="section">
+          <h2>Featured research</h2>
+          <div class="grid">
+            {featured.map((work) => <WorkCard work={work} />)}
+          </div>
+        </section>
+      )
+    }
+
+    <section class="section">
+      <h2>Focus areas</h2>
+      <ul class="focus">
+        {FOCUS.map((item) => <li>{item}</li>)}
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>People</h2>
+      <div class="grid people">
+        {members.map((member) => <MemberCard member={member} compact />)}
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .hero {
+    max-width: var(--measure);
+    padding-bottom: 0.5rem;
+  }
+
+  .mark { margin-bottom: 1rem; }
+
+  .hero h1 { margin-bottom: 0.35rem; }
+
+  .tagline {
+    font-size: 1.1875rem;
+    color: var(--muted);
+    margin-bottom: 1.75rem;
+    text-wrap: pretty;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 0;
+  }
+
+  .focus {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-width: var(--measure);
+  }
+
+  .focus li {
+    padding: 0.7rem 0;
+    border-top: 1px solid var(--rule);
+    font-size: 1.0625rem;
+  }
+
+  .focus li:last-child { border-bottom: 1px solid var(--rule); }
+
+  .people { gap: 1.5rem 2.5rem; }
+</style>

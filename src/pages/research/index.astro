@@ -1,0 +1,166 @@
+---
+import Base from '../../layouts/Base.astro';
+import WorkCard from '../../components/WorkCard.astro';
+import { getWorks, groupByYear } from '../../lib/content';
+import { tagLabel } from '../../content/tags';
+
+const works = await getWorks();
+const years = groupByYear(works);
+
+// Only tags actually in use, ordered by frequency then alphabetically.
+const counts = new Map<string, number>();
+for (const work of works) {
+  for (const tag of work.data.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+}
+const tags = [...counts.entries()].sort(
+  (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
+);
+
+const description = `Research from Clopen Labs: ${works.length} ${
+  works.length === 1 ? 'work' : 'works'
+}, published on LessWrong and indexed here.`;
+---
+
+<Base title="Research" description={description}>
+  <div class="wrap">
+    <header class="head prose">
+      <h1>Research</h1>
+      <p class="lede">
+        Everything we've published, newest first. Each entry has a summary and key
+        findings here; the full post lives on LessWrong.
+      </p>
+    </header>
+
+    <nav class="filter" aria-label="Filter by tag">
+      <ul class="chips" id="tag-filter">
+        <li>
+          <a class="chip" href="/research" data-tag="" aria-current="true">
+            All <span class="count">{works.length}</span>
+          </a>
+        </li>
+        {
+          tags.map(([tag, count]) => (
+            <li>
+              <a class="chip" href={`/research?tag=${tag}`} data-tag={tag}>
+                {tagLabel(tag)} <span class="count">{count}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="status visually-hidden" id="filter-status" role="status"></p>
+    </nav>
+
+    {
+      years.map((group) => (
+        <section class="year" data-year={group.year}>
+          <h2 class="year-label">{group.year}</h2>
+          <div class="grid">
+            {group.works.map((work) => (
+              <div class="entry" data-tags={work.data.tags.join(' ')}>
+                <WorkCard work={work} headingLevel="h3" />
+              </div>
+            ))}
+          </div>
+        </section>
+      ))
+    }
+
+    <p class="empty" id="filter-empty" hidden>No works carry that tag.</p>
+  </div>
+</Base>
+
+<style>
+  .head { margin-bottom: 1.75rem; }
+
+  .lede {
+    color: var(--muted);
+    margin-bottom: 0;
+    text-wrap: pretty;
+  }
+
+  .filter {
+    padding-bottom: 1.75rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .chip[aria-current='true'] {
+    color: var(--bg);
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* No opacity here: the digits are real text and must clear AA on both the
+     plain and the active (accent-filled) chip. */
+  .count {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.9em;
+  }
+
+  .year { margin-top: 2.5rem; }
+
+  .year-label {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+    text-transform: none;
+  }
+
+  .year[hidden] { display: none; }
+  .entry[hidden] { display: none; }
+
+  .empty {
+    margin-top: 2.5rem;
+    color: var(--muted);
+  }
+</style>
+
+<script is:inline>
+  // Progressive enhancement: the page ships every work in the markup, so with
+  // JS off the chips are plain links that still show the full list.
+  (() => {
+    const bar = document.getElementById('tag-filter');
+    const empty = document.getElementById('filter-empty');
+    const status = document.getElementById('filter-status');
+    if (!bar || !empty || !status) return;
+
+    const chips = [...bar.querySelectorAll('a[data-tag]')];
+    const entries = [...document.querySelectorAll('.entry')];
+    const years = [...document.querySelectorAll('.year')];
+
+    const apply = (tag) => {
+      let shown = 0;
+      for (const entry of entries) {
+        const match = !tag || (entry.dataset.tags || '').split(' ').includes(tag);
+        entry.hidden = !match;
+        if (match) shown += 1;
+      }
+      for (const year of years) {
+        year.hidden = !year.querySelector('.entry:not([hidden])');
+      }
+      empty.hidden = shown > 0;
+      for (const chip of chips) {
+        if (chip.dataset.tag === tag) chip.setAttribute('aria-current', 'true');
+        else chip.removeAttribute('aria-current');
+      }
+      status.textContent = `${shown} of ${entries.length} works shown`;
+    };
+
+    const fromUrl = () => new URL(location.href).searchParams.get('tag') || '';
+
+    bar.addEventListener('click', (event) => {
+      const chip = event.target.closest('a[data-tag]');
+      if (!chip || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      const tag = chip.dataset.tag;
+      history.pushState({ tag }, '', tag ? `/research?tag=${tag}` : '/research');
+      apply(tag);
+    });
+
+    addEventListener('popstate', () => apply(fromUrl()));
+    apply(fromUrl());
+  })();
+</script>

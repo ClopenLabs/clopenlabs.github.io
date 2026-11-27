@@ -1,0 +1,44 @@
+---
+import Base from '../../layouts/Base.astro';
+import MemberCard from '../../components/MemberCard.astro';
+import { getMembers } from '../../lib/content';
+
+const members = await getMembers();
+---
+
+<Base
+  title="People"
+  description="The people behind Clopen Labs."
+>
+  <div class="wrap">
+    <header class="head prose">
+      <h1>People</h1>
+      <p class="lede">Two researchers. We publish under our LessWrong handles.</p>
+    </header>
+
+    <ul class="list">
+      {members.map((member) => <li><MemberCard member={member} headingLevel="h2" /></li>)}
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .head { margin-bottom: 2rem; }
+
+  .lede { color: var(--muted); margin-bottom: 0; }
+
+  .list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-width: var(--measure);
+  }
+
+  .list li {
+    margin: 0;
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .list li:last-child { border-bottom: 1px solid var(--rule); }
+</style>

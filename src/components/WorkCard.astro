@@ -1,0 +1,84 @@
+---
+import type { Work } from '../lib/content';
+import { authorNames, formatDate, isoDate } from '../lib/content';
+import TagList from './TagList.astro';
+import ExtLink from './ExtLink.astro';
+
+interface Props {
+  work: Work;
+  /** Compact cards drop the summary; used in the people strip. */
+  compact?: boolean;
+  headingLevel?: 'h2' | 'h3';
+}
+const { work, compact = false, headingLevel = 'h3' } = Astro.props;
+const Heading = headingLevel;
+const authors = await authorNames(work);
+---
+
+<article class="card">
+  <Heading class="title">
+    <a href={`/research/${work.id}`}>{work.data.title}</a>
+  </Heading>
+
+  <p class="meta">
+    <span>{authors.join(', ')}</span>
+    <span class="sep" aria-hidden="true">&middot;</span>
+    <time datetime={isoDate(work.data.date)}>{formatDate(work.data.date)}</time>
+    <span class="sep" aria-hidden="true">&middot;</span>
+    <span>{work.data.venue}</span>
+  </p>
+
+  {!compact && <p class="summary clamp-3">{work.data.summary}</p>}
+
+  <div class="foot">
+    <TagList tags={work.data.tags} limit={3} link />
+    <ExtLink href={work.data.canonical} class="lw">LessWrong</ExtLink>
+  </div>
+</article>
+
+<style>
+  .card { display: flex; flex-direction: column; gap: 0.5rem; }
+
+  .title {
+    font-size: 1.1875rem;
+    line-height: 1.25;
+    margin: 0;
+  }
+
+  .title a {
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  .title a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .sep { margin-inline: 0.4em; }
+
+  .summary {
+    margin: 0.15rem 0 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-top: 0.35rem;
+  }
+
+  .lw {
+    font-size: 0.8125rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .lw:hover { color: var(--accent); }
+</style>

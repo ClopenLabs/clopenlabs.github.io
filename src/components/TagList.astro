@@ -1,0 +1,28 @@
+---
+import { tagLabel } from '../content/tags';
+
+interface Props {
+  tags: string[];
+  limit?: number;
+  /** Render as links into the research index filter. */
+  link?: boolean;
+}
+const { tags, limit, link = false } = Astro.props;
+const shown = typeof limit === 'number' ? tags.slice(0, limit) : tags;
+const hidden = tags.length - shown.length;
+---
+
+<ul class="chips">
+  {
+    shown.map((tag) => (
+      <li>
+        {link ? (
+          <a class="chip" href={`/research?tag=${tag}`}>{tagLabel(tag)}</a>
+        ) : (
+          <span class="chip">{tagLabel(tag)}</span>
+        )}
+      </li>
+    ))
+  }
+  {hidden > 0 && <li><span class="chip">+{hidden}</span></li>}
+</ul>

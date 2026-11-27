@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import ExtLink from '../components/ExtLink.astro';
+import { getMembers } from '../lib/content';
+
+const members = await getMembers();
+---
+
+<Base
+  title="About"
+  description="Clopen Labs is a small, independent group doing mechanistic interpretability research. We publish on LessWrong and collect the work here."
+>
+  <div class="wrap prose">
+    <h1>About</h1>
+
+    {/* TODO(about): replace the two paragraphs below with the final text. */}
+    <p>
+      Clopen Labs is a small, independent group doing mechanistic interpretability
+      research. We publish on LessWrong and collect the work here.
+    </p>
+
+    <p class="motif">
+      <em>The name:</em> in topology a <em>clopen</em> set is both open and closed.
+    </p>
+
+    <section class="find">
+      <h2>Find us</h2>
+      <ul class="links">
+        <li><ExtLink href="https://github.com/clopenlabs">github.com/clopenlabs</ExtLink></li>
+        {
+          members.map((member) => (
+            <li>
+              {/* Kept on one line: slot whitespace would render before the arrow. */}
+              <ExtLink href={member.data.links.lesswrong}>{member.data.name} on LessWrong</ExtLink>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .motif { color: var(--muted); }
+
+  .find {
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .find h2 {
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  .links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .links li { margin-bottom: 0.4rem; }
+</style>

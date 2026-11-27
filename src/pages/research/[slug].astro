@@ -1,0 +1,289 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import TagList from '../../components/TagList.astro';
+import ExtLink from '../../components/ExtLink.astro';
+import {
+  getWorks,
+  resolveAuthors,
+  formatDate,
+  isoDate,
+  bibtex,
+  type Work,
+} from '../../lib/content';
+
+// KaTeX styles are scoped to this page: it's the only one with math.
+import '../../styles/katex.generated.css';
+
+export const getStaticPaths = (async () => {
+  const works = await getWorks(); // newest first; drafts already excluded
+  return works.map((work, index) => ({
+    params: { slug: work.id },
+    props: {
+      work,
+      newer: works[index - 1] ?? null,
+      older: works[index + 1] ?? null,
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  work: Work;
+  newer: Work | null;
+  older: Work | null;
+}
+
+const { work, newer, older } = Astro.props;
+const { title, date, canonical, venue, tags, summary, models, code } = work.data;
+
+const authors = await resolveAuthors(work);
+const { Content } = await render(work);
+const cite = bibtex(work, authors);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ScholarlyArticle',
+  headline: title,
+  author: authors.map((member) => ({ '@type': 'Person', name: member.data.name })),
+  datePublished: isoDate(date),
+  url: canonical,
+  publisher: { '@type': 'Organization', name: venue },
+  keywords: tags,
+  abstract: summary,
+};
+---
+
+<Base
+  title={title}
+  description={summary}
+  canonical={canonical}
+  ogType="article"
+  ogImage={`/og/research/${work.id}.png`}
+  jsonLd={jsonLd}
+>
+  <article class="wrap prose">
+    <header class="head">
+      <h1>{title}</h1>
+      <p class="meta byline">
+        {
+          authors.map((member, i) => (
+            <>
+              {i > 0 && ', '}
+              <a href={`/people/${member.id}`}>{member.data.name}</a>
+            </>
+          ))
+        }
+      </p>
+      <p class="meta">
+        <time datetime={isoDate(date)}>{formatDate(date)}</time>
+        <span class="sep" aria-hidden="true">&middot;</span>
+        <span>{venue}</span>
+      </p>
+
+      <p class="cta">
+        <ExtLink href={canonical} class="btn btn-primary">Read on {venue}</ExtLink>
+        {code && <ExtLink href={code} class="btn">Code</ExtLink>}
+      </p>
+
+      <TagList tags={tags} link />
+    </header>
+
+    <p class="summary">{summary}</p>
+
+    <section class="findings">
+      <h2>Key findings</h2>
+      <Content />
+    </section>
+
+    {
+      models && models.length > 0 && (
+        <section class="models">
+          <h2>Models studied</h2>
+          <ul class="chips">
+            {models.map((model) => (
+              <li><span class="chip chip-mono">{model}</span></li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      /* TODO(code): no public repo for this work yet -- set `code:` in the
+         frontmatter and the button above plus this note appear automatically. */
+    }
+
+    <details class="cite">
+      <summary>Cite this work</summary>
+      <div class="cite-body">
+        <button class="btn copy-btn" type="button" data-copy="bibtex">Copy BibTeX</button>
+        <pre id="bibtex">{cite}</pre>
+      </div>
+    </details>
+
+    <section class="outro">
+      <p class="outro-note meta">
+        This page is a summary. {venue} holds the canonical version of the post.
+      </p>
+      <p>
+        <ExtLink href={canonical} class="btn btn-primary">Read on {venue}</ExtLink>
+      </p>
+    </section>
+
+    {
+      (newer || older) && (
+        <nav class="pager" aria-label="More research">
+          <div class="pager-cell">
+            {older && (
+              <a href={`/research/${older.id}`}>
+                <span class="pager-label">Previous</span>
+                <span class="pager-title">{older.data.title}</span>
+              </a>
+            )}
+          </div>
+          <div class="pager-cell next">
+            {newer && (
+              <a href={`/research/${newer.id}`}>
+                <span class="pager-label">Next</span>
+                <span class="pager-title">{newer.data.title}</span>
+              </a>
+            )}
+          </div>
+        </nav>
+      )
+    }
+  </article>
+</Base>
+
+<style>
+  .head { margin-bottom: 2rem; }
+
+  .head h1 { margin-bottom: 0.5rem; }
+
+  .byline { font-size: 1rem; color: var(--fg); }
+
+  .byline a { color: var(--fg); }
+  .byline a:hover { color: var(--accent); }
+
+  .sep { margin-inline: 0.4em; }
+
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 1.5rem 0 1.25rem;
+  }
+
+  .summary {
+    font-size: 1.125rem;
+    line-height: 1.55;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--rule);
+    text-wrap: pretty;
+  }
+
+  .findings,
+  .models { margin-top: 2.25rem; }
+
+  .findings h2,
+  .models h2,
+  .cite summary {
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  .findings :global(li) { margin-bottom: 0.6rem; }
+
+  .cite {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .cite summary {
+    cursor: pointer;
+    margin-bottom: 0;
+    width: fit-content;
+  }
+
+  .cite summary:hover { color: var(--accent); }
+
+  .cite-body { margin-top: 1rem; }
+
+  .cite pre {
+    margin-top: 0.75rem;
+    margin-bottom: 0;
+    font-size: 0.78rem;
+  }
+
+  .copy-btn { font-size: 0.8125rem; padding: 0.4rem 0.8rem; }
+
+  .outro {
+    margin-top: 3rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .outro-note { margin-bottom: 1rem; }
+
+  .pager {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: 3rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  @media (min-width: 40rem) {
+    .pager { grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .pager-cell.next { text-align: right; }
+  }
+
+  .pager a {
+    display: block;
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  .pager-label {
+    display: block;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.25rem;
+  }
+
+  .pager-title {
+    font-family: var(--font-head);
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+
+  .pager a:hover .pager-title { color: var(--accent); }
+</style>
+
+<script is:inline>
+  (() => {
+    const btn = document.querySelector('[data-copy="bibtex"]');
+    const source = document.getElementById('bibtex');
+    if (!btn || !source || !navigator.clipboard) return;
+    const label = btn.textContent;
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(source.textContent || '');
+        btn.textContent = 'Copied';
+        setTimeout(() => (btn.textContent = label), 1600);
+      } catch {
+        btn.textContent = 'Copy failed';
+        setTimeout(() => (btn.textContent = label), 1600);
+      }
+    });
+  })();
+</script>

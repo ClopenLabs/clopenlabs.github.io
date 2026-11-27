@@ -1,0 +1,176 @@
+---
+import Logo from './Logo.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+const nav = [
+  { href: '/research', label: 'Research' },
+  { href: '/people', label: 'People' },
+  { href: '/about', label: 'About' },
+];
+
+// Mark the current section (works for both /research and /research/slug).
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
+---
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="/">
+      <Logo size={26} />
+      <span class="wordmark">Clopen Labs</span>
+    </a>
+
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <ul>
+        {
+          nav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="controls">
+      <ThemeToggle />
+
+      <button
+        id="nav-toggle"
+        class="menu-btn"
+        type="button"
+        aria-expanded="false"
+        aria-controls="site-nav"
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+          <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+        </svg>
+        <span class="visually-hidden">Menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--rule);
+    background: var(--bg);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.75rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  .wordmark {
+    font-family: var(--font-head);
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .brand:hover .wordmark { color: var(--accent); }
+
+  .nav { margin-left: auto; }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .nav ul {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .nav li { margin: 0; }
+
+  .nav a {
+    display: block;
+    padding: 0.4rem 0.7rem;
+    border-radius: var(--radius);
+    color: var(--muted);
+    font-size: 0.9375rem;
+    text-decoration: none;
+  }
+
+  .nav a:hover { color: var(--accent); }
+
+  .nav a[aria-current='page'] { color: var(--fg); font-weight: 500; }
+
+  .menu-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .menu-btn:hover { color: var(--accent); border-color: var(--rule); }
+
+  /* Below 640px the nav becomes a disclosure panel on its own row. */
+  @media (max-width: 39.99rem) {
+    .bar { flex-wrap: wrap; }
+
+    .menu-btn { display: inline-flex; }
+
+    .controls { margin-left: auto; }
+
+    .nav {
+      order: 3;
+      flex-basis: 100%;
+      margin-left: 0;
+      display: none;
+      border-top: 1px solid var(--rule);
+    }
+
+    .nav[data-open] { display: block; }
+
+    .nav ul {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      padding-block: 0.5rem;
+    }
+
+    .nav a { padding: 0.6rem 0; font-size: 1rem; }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const btn = document.getElementById('nav-toggle');
+    const nav = document.getElementById('site-nav');
+    if (!btn || !nav) return;
+    btn.addEventListener('click', () => {
+      const open = nav.hasAttribute('data-open');
+      if (open) nav.removeAttribute('data-open');
+      else nav.setAttribute('data-open', '');
+      btn.setAttribute('aria-expanded', String(!open));
+    });
+  })();
+</script>
