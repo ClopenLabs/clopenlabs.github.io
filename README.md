@@ -54,8 +54,6 @@ authors: [minh-hoang]                 # filenames in src/content/members/, order
 date: 2026-11-12                      # LessWrong publication date
 canonical: https://www.lesswrong.com/posts/.../slug
 tags: [refusal, evaluations]          # must exist in src/content/tags.ts
-summary: >-                           # <= 320 chars; used on cards and in <meta>
-  Two or three sentences in our own words.
 models: [Llama-3.1-8B-Instruct]       # optional, rendered as chips
 code: https://github.com/clopenlabs/x # optional
 featured: false                       # optional; featured works appear on the home page
@@ -66,8 +64,12 @@ draft: false                          # optional; drafts are excluded from the b
 - LaTeX works inline, `$d = \mu_1 - \mu_2$`, and as display maths with `$$…$$`.
 ```
 
-**Don't paste text from the LessWrong post.** Summaries and findings are written
-for this site; the post itself stays on LessWrong.
+**Don't paste text from the LessWrong post.** The key findings are written for
+this site; the post itself stays on LessWrong.
+
+Pages carry no hand-written blurb: a work's `<meta description>`, RSS item and
+JSON-LD are derived from its authors, venue and date, so there is nothing to
+keep in sync with the post.
 
 Everything else follows automatically: the research index, year grouping, tag
 filter, RSS, sitemap, Open Graph card, BibTeX entry, prev/next links, and the

@@ -6,11 +6,9 @@ import ExtLink from './ExtLink.astro';
 
 interface Props {
   work: Work;
-  /** Compact cards drop the summary; used in the people strip. */
-  compact?: boolean;
   headingLevel?: 'h2' | 'h3';
 }
-const { work, compact = false, headingLevel = 'h3' } = Astro.props;
+const { work, headingLevel = 'h3' } = Astro.props;
 const Heading = headingLevel;
 const authors = await authorNames(work);
 ---
@@ -27,8 +25,6 @@ const authors = await authorNames(work);
     <span class="sep" aria-hidden="true">&middot;</span>
     <span>{work.data.venue}</span>
   </p>
-
-  {!compact && <p class="summary clamp-3">{work.data.summary}</p>}
 
   <div class="foot">
     <TagList tags={work.data.tags} limit={3} link />
@@ -57,13 +53,6 @@ const authors = await authorNames(work);
   }
 
   .sep { margin-inline: 0.4em; }
-
-  .summary {
-    margin: 0.15rem 0 0;
-    color: var(--muted);
-    font-size: 0.9375rem;
-    line-height: 1.55;
-  }
 
   .foot {
     display: flex;

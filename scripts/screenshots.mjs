@@ -7,6 +7,10 @@
  *
  *   pnpm build && pnpm preview &
  *   pnpm shots
+ *
+ * Known cosmetic quirk: headless Chrome can leave a faint ghost of the footer
+ * near the top of a tall capture. It is a compositing artifact, not the page --
+ * the DOM holds one footer and it lays out at the bottom. Browsers are fine.
  */
 import puppeteer from 'puppeteer-core';
 import { mkdir, rm } from 'node:fs/promises';
@@ -56,21 +60,23 @@ for (const [widthName, width, height] of WIDTHS) {
     }, theme);
 
     for (const [name, path] of PAGES) {
+      // Two passes. `fullPage` stitches a scrolled capture, which ghosts the
+      // footer of a `min-height: 100vh` flex layout near the top; resizing the
+      // viewport afterwards leaves the same stale paint behind. So measure the
+      // document, then reload at that exact height so the only paint the page
+      // ever makes is the one we capture.
+      await page.setViewport({ width, height, deviceScaleFactor: 2 });
       await page.goto(`${BASE}${path}`, { waitUntil: 'networkidle0' });
-      await page.evaluate(() => document.fonts.ready);
-
-      // `fullPage` stitches a scrolled capture, which ghosts the footer of a
-      // `min-height: 100vh` flex layout at the top. Grow the viewport to the
-      // document height and take one real paint instead.
       const full = await page.evaluate(() =>
         Math.ceil(document.documentElement.scrollHeight),
       );
+
       await page.setViewport({ width, height: Math.max(height, full), deviceScaleFactor: 2 });
-      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r())));
+      await page.reload({ waitUntil: 'networkidle0' });
+      await page.evaluate(() => document.fonts.ready);
 
       const file = fileURLToPath(new URL(`${name}-${theme}-${widthName}.png`, OUT));
       await page.screenshot({ path: file });
-      await page.setViewport({ width, height, deviceScaleFactor: 2 });
       count += 1;
       console.log(`  ${name}-${theme}-${widthName}.png`);
     }

@@ -273,14 +273,6 @@ a.chip:hover { color: var(--accent); border-color: var(--accent); }
 
 .chip-mono { font-family: var(--font-mono); font-size: 0.7rem; }
 
-.clamp-3 {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  overflow: hidden;
-}
-
 .visually-hidden {
   position: absolute;
   width: 1px;

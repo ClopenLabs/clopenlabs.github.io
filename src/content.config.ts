@@ -33,7 +33,6 @@ const works = defineCollection({
     venue: z.string().default('LessWrong'),
     // Closed vocabulary from src/content/tags.ts -- an unknown tag fails the build.
     tags: z.array(z.enum(TAG_SLUGS)).nonempty(),
-    summary: z.string().max(320),
     models: z.array(z.string()).optional(),
     code: z.url().optional(),
     featured: z.boolean().default(false),

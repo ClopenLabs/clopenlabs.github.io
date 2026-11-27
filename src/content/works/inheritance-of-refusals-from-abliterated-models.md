@@ -5,11 +5,6 @@ date: 2026-10-10
 canonical: https://www.lesswrong.com/posts/E7QHwJLgva4qMAn6B/inheritance-of-refusals-from-abliterated-models
 tags: [refusal, abliteration, distillation, subliminal-learning]
 models: [Qwen3.5-9B (abliterated teacher), Llama-3.2-3B, Qwen3.5-4B-Base]
-summary: >-
-  Does removing refusal from a teacher model by abliteration carry over to
-  student models fine-tuned on that teacher's answers to unrelated prompts?
-  A first-generation student stopped refusing entirely on a sensitive-topic
-  eval, but refusals came back one generation later.
 featured: true
 # TODO(code): add `code:` with the repo URL if the code is published.
 ---

@@ -10,6 +10,7 @@ import {
   formatDate,
   isoDate,
   bibtex,
+  workDescription,
   type Work,
 } from '../../lib/content';
 
@@ -35,11 +36,12 @@ interface Props {
 }
 
 const { work, newer, older } = Astro.props;
-const { title, date, canonical, venue, tags, summary, models, code } = work.data;
+const { title, date, canonical, venue, tags, models, code } = work.data;
 
 const authors = await resolveAuthors(work);
 const { Content } = await render(work);
 const cite = bibtex(work, authors);
+const description = workDescription(work, authors);
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -50,13 +52,12 @@ const jsonLd = {
   url: canonical,
   publisher: { '@type': 'Organization', name: venue },
   keywords: tags,
-  abstract: summary,
 };
 ---
 
 <Base
   title={title}
-  description={summary}
+  description={description}
   canonical={canonical}
   ogType="article"
   ogImage={`/og/research/${work.id}.png`}
@@ -88,8 +89,6 @@ const jsonLd = {
 
       <TagList tags={tags} link />
     </header>
-
-    <p class="summary">{summary}</p>
 
     <section class="findings">
       <h2>Key findings</h2>
@@ -123,9 +122,6 @@ const jsonLd = {
     </details>
 
     <section class="outro">
-      <p class="outro-note meta">
-        This page is a summary. {venue} holds the canonical version of the post.
-      </p>
       <p>
         <ExtLink href={canonical} class="btn btn-primary">Read on {venue}</ExtLink>
       </p>
@@ -175,15 +171,12 @@ const jsonLd = {
     margin: 1.5rem 0 1.25rem;
   }
 
-  .summary {
-    font-size: 1.125rem;
-    line-height: 1.55;
-    padding-bottom: 1.5rem;
-    border-bottom: 1px solid var(--rule);
-    text-wrap: pretty;
+  .findings {
+    margin-top: 2.25rem;
+    padding-top: 2.25rem;
+    border-top: 1px solid var(--rule);
   }
 
-  .findings,
   .models { margin-top: 2.25rem; }
 
   .findings h2,
@@ -229,8 +222,6 @@ const jsonLd = {
     padding-top: 1.75rem;
     border-top: 1px solid var(--rule);
   }
-
-  .outro-note { margin-bottom: 1rem; }
 
   .pager {
     display: grid;

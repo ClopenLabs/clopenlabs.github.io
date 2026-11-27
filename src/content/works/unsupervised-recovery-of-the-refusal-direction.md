@@ -5,11 +5,6 @@ date: 2026-10-22
 canonical: https://www.lesswrong.com/posts/oTnoQbqnXiNB5umkD/exploring-unsupervised-methods-for-recovering-the-refusal
 tags: [refusal, representation-geometry, unsupervised-methods, linear-representations]
 models: [Llama-3.1-8B-Instruct, Qwen2.5-7B-Instruct]
-summary: >-
-  The refusal direction is usually found with labelled harmful/harmless
-  prompts. Can it be recovered without labels? On two 7-8B chat models, the
-  first principal component of pooled activations closely matches the
-  supervised direction, and Isomap finds no sign of a curved refusal manifold.
 featured: true
 # TODO(code): add `code:` with the repo URL if the code is published.
 ---

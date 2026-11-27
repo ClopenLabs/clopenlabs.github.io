@@ -4,11 +4,6 @@ authors: [minh-hoang]
 date: 2026-11-12
 canonical: https://www.lesswrong.com/posts/zGFwQHygysmKgcpgE/reward-hacking-is-potentially-ill-defined
 tags: [reward-hacking, evaluations, specification]
-summary: >-
-  A replication of a chess "reward-hacking" setup finds the agent's
-  engine use depends almost entirely on how "your own ability" is worded.
-  Evals should separate reasonable readings of an ambiguous task from clear
-  violations of a stated rule.
 featured: true
 # TODO(code): add `code:` with the repo URL if the code is published.
 ---

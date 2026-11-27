@@ -52,6 +52,17 @@ export const formatDate = (date: Date): string => DATE_FMT.format(date);
 export const isoDate = (date: Date): string => date.toISOString().slice(0, 10);
 
 /**
+ * The one-line description used for a work's <meta description>, its RSS item
+ * and its JSON-LD. Derived from frontmatter rather than hand-written, so there
+ * is no prose to keep in sync with the LessWrong post.
+ */
+export function workDescription(work: Work, authors: Member[]): string {
+  return `${authors.map((m) => m.data.name).join(', ')} · ${work.data.venue} · ${formatDate(
+    work.data.date,
+  )}`;
+}
+
+/**
  * BibTeX entry derived entirely from frontmatter, so it can never drift from
  * the page. Key is `<first author handle><year><first title word>`.
  */
