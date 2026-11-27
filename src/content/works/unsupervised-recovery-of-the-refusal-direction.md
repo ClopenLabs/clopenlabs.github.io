@@ -17,4 +17,4 @@ featured: true
 - Reference direction: Arditi et al.'s difference-in-means, $d = \mu_{\text{harmful}} - \mu_{\text{harmless}}$.
 - $\text{PC}_1$ of the pooled activation covariance aligns closely with $d$ and works as a prompt classifier, with modest sample sizes.
 - Isomap's first axis is linearly related to the projection onto $d$, which argues against a curved refusal manifold.
-- PCA breaks down under class imbalance; Isomap stays robust across the class ratios tested.
+- PCA largely holds up under class imbalance, breaking down only at extreme ratios.
